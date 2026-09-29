@@ -299,51 +299,88 @@ class LayoutManager {
         this.canvas.addEventListener('mousemove', (e) => this.handleMouseMove(e));
         window.addEventListener('mouseup', (e) => this.handleMouseUp(e));
         this.canvas.addEventListener('wheel', (e) => this.handleWheel(e));
-        window.addEventListener('keydown', (e) => {
-            // Determine target: selected free polygon > dragged component > hovered face
-            let targetComponent = this.draggedComponent;
-            let targetFreePoly = null;
+        window.addEventListener('keydown', (e) => this.handleKeyDown(e));
+        // Forget the hovered face/seam when the pointer leaves the canvas so
+        // R/L can't rotate a stale, no-longer-hovered region.
+        this.canvas.addEventListener('mouseleave', () => this.handleMouseLeave());
+    }
 
-            // Selected free polygon takes priority (persistent selection like old impl)
-            if (this.selectedPolygonId !== null) {
-                targetFreePoly = this._getFreePolyById(this.selectedPolygonId);
-            }
-            // Fall back to hovered face's component
-            if (!targetFreePoly && !targetComponent && this.hoveredFaceIdx !== null) {
-                targetComponent = this.connectedComponents.find(comp => comp.includes(this.hoveredFaceIdx));
-            }
+    handleMouseLeave() {
+        this.hoveredFaceIdx = null;
+        this.hoveredJunction = null;
+        this.draw();
+    }
 
-            // R / L rotation
-            if (e.key.toLowerCase() === 'r' || e.key.toLowerCase() === 'l') {
+    /**
+     * True when a key event must be left to the browser: any Cmd/Ctrl/Alt
+     * chord (reload, address bar, copy, ...) or typing into a text-entry
+     * control.  Non-text controls (select, range, color, checkbox) are NOT
+     * ignored so R/L still work after the user has just used one of them.
+     */
+    static shouldIgnoreKeyEvent(e) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return true;
+        const t = e.target;
+        if (!t) return false;
+        if (t.isContentEditable === true) return true;
+        const tag = String(t.tagName || '').toUpperCase();
+        if (tag === 'TEXTAREA') return true;
+        if (tag === 'INPUT') {
+            const type = String(t.type || 'text').toLowerCase();
+            const nonText = ['checkbox', 'radio', 'range', 'color', 'button',
+                             'submit', 'reset', 'file', 'image'];
+            return !nonText.includes(type);
+        }
+        return false;
+    }
+
+    handleKeyDown(e) {
+        if (LayoutManager.shouldIgnoreKeyEvent(e)) return;
+
+        // Determine target: selected free polygon > dragged component > hovered face
+        let targetComponent = this.draggedComponent;
+        let targetFreePoly = null;
+
+        // Selected free polygon takes priority (persistent selection like old impl)
+        if (this.selectedPolygonId !== null) {
+            targetFreePoly = this._getFreePolyById(this.selectedPolygonId);
+        }
+        // Fall back to hovered face's component
+        if (!targetFreePoly && !targetComponent && this.hoveredFaceIdx !== null) {
+            targetComponent = this.connectedComponents.find(comp => comp.includes(this.hoveredFaceIdx));
+        }
+
+        // R / L rotation — only swallow the key when we actually act on it.
+        const key = String(e.key || '').toLowerCase();
+        if (key === 'r' || key === 'l') {
+            const angle = key === 'r' ? 0.087 : -0.087;
+
+            if (targetComponent) {
                 e.preventDefault();
-                const angle = e.key.toLowerCase() === 'r' ? 0.087 : -0.087;
-
-                if (targetComponent) {
-                    const center = this.getComponentCentroid(targetComponent);
-                    this.rotateComponent(targetComponent, angle, center);
-                } else if (targetFreePoly) {
-                    // Rotate the ENTIRE connected region around the selected face.
-                    // No detachment occurs — only the scissors tool may split a region.
-                    const compIds = this._getFreeComponent(targetFreePoly.id);
-                    this.rotateFreeComponent(compIds, angle, targetFreePoly.center);
-                    this._freeNetDirty = true;
-                    this.app.update3DViewer();
-                    this.draw();
-                }
-            }
-
-            // Delete / Backspace to remove selected free polygon
-            if ((e.key === 'Delete' || e.key === 'Backspace') && this.selectedPolygonId !== null) {
+                const center = this.getComponentCentroid(targetComponent);
+                this.rotateComponent(targetComponent, angle, center);
+            } else if (targetFreePoly) {
                 e.preventDefault();
-                const pid = this.selectedPolygonId;
-                this.freePolygons = this.freePolygons.filter(p => p.id !== pid);
-                this.freeConnections = this.freeConnections.filter(c => c.polyA !== pid && c.polyB !== pid);
-                this.selectedPolygonId = null;
+                // Rotate the ENTIRE connected region around the selected face.
+                // No detachment occurs — only the scissors tool may split a region.
+                const compIds = this._getFreeComponent(targetFreePoly.id);
+                this.rotateFreeComponent(compIds, angle, targetFreePoly.center);
                 this._freeNetDirty = true;
                 this.app.update3DViewer();
                 this.draw();
             }
-        });
+        }
+
+        // Delete / Backspace to remove selected free polygon
+        if ((e.key === 'Delete' || e.key === 'Backspace') && this.selectedPolygonId !== null) {
+            e.preventDefault();
+            const pid = this.selectedPolygonId;
+            this.freePolygons = this.freePolygons.filter(p => p.id !== pid);
+            this.freeConnections = this.freeConnections.filter(c => c.polyA !== pid && c.polyB !== pid);
+            this.selectedPolygonId = null;
+            this._freeNetDirty = true;
+            this.app.update3DViewer();
+            this.draw();
+        }
     }
 
     handleMouseDown(e) {
@@ -610,6 +647,17 @@ class LayoutManager {
     }
 
     // --- Snap guidance (faithful one-shot port) ---
+    /** True when a library solid (not a free-built net) is loaded. */
+    _isLibraryMode() {
+        const p = this.app.polyhedron;
+        return !!p && p.name !== 'Free-Built Net';
+    }
+
+    /** Do two baseEdges connect the same pair of polyhedron vertices? */
+    static sameVertexPair(a, b) {
+        return (a.u === b.u && a.v === b.v) || (a.u === b.v && a.v === b.u);
+    }
+
     calculateSnaps() {
         this.pendingSnap = null;
         this.snapGuides = [];
@@ -635,6 +683,10 @@ class LayoutManager {
 
         const snapThreshold = 30; // world units (≈30 px at zoom=1)
         let bestDist = snapThreshold;
+        // In library mode a seam may only be re-joined along the polyhedron
+        // edge it was cut from; equal length alone would glue unrelated faces
+        // and give the 3D viewer a hinge between non-adjacent faces.
+        const libraryMode = this._isLibraryMode();
 
         for (const eD of openDrag) {
             const cCoords = this.faceCoords2D[eD.face];
@@ -643,6 +695,7 @@ class LayoutManager {
 
             for (const eS of openStatic) {
                 if (Math.abs(eD.len - eS.len) > 0.5) continue;
+                if (libraryMode && !LayoutManager.sameVertexPair(eD, eS)) continue;
 
                 const pCoords = this.faceCoords2D[eS.face];
                 const p1 = pCoords[eS.edgeIdx];
@@ -949,6 +1002,15 @@ class LayoutManager {
         const poly = this.app.polyhedron;
         if (!poly || !poly.faces || poly.faces.length === 0) return [];
         const n = poly.faces.length;
+
+        // Free-built nets: the synthetic polyhedron is rebuilt on every
+        // mouse-move with identity vertex indices (0..k-1 per face), so
+        // index-based edge matching would make ALL faces look adjacent.
+        // Use the polygons' real connections + geometry instead.
+        if (poly.name === 'Free-Built Net' && this.freePolygons.length === n) {
+            return this._buildFreeFaceAdjacency();
+        }
+
         const adj = Array.from({ length: n }, () => new Set());
         const verts = poly.vertices || [];
 
@@ -999,6 +1061,61 @@ class LayoutManager {
     }
 
     /**
+     * Face adjacency for a free-built net (indexed like `freePolygons`):
+     * two faces are adjacent if they are hinged by a free connection or if
+     * an edge of one coincides geometrically with an edge of the other.
+     */
+    _buildFreeFaceAdjacency() {
+        const polys = this.freePolygons;
+        const n = polys.length;
+        const adj = Array.from({ length: n }, () => new Set());
+        const link = (a, b) => { if (a !== b) { adj[a].add(b); adj[b].add(a); } };
+
+        const idxOf = new Map(polys.map((p, i) => [p.id, i]));
+        for (const c of this.freeConnections) {
+            const a = idxOf.get(c.polyA), b = idxOf.get(c.polyB);
+            if (a !== undefined && b !== undefined) link(a, b);
+        }
+
+        const TOL = 0.5;
+        const near = (p, q) => Math.abs(p.x - q.x) <= TOL && Math.abs(p.y - q.y) <= TOL;
+        const edgesOf = polys.map(p => {
+            const v = p.getAbsoluteVertices();
+            return v.map((a, i) => [a, v[(i + 1) % v.length]]);
+        });
+        for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+                if (adj[i].has(j)) continue;
+                const reach = polys[i].radius + polys[j].radius + TOL;
+                if (Math.hypot(polys[i].center.x - polys[j].center.x,
+                               polys[i].center.y - polys[j].center.y) > reach) continue;
+                outer:
+                for (const [a1, a2] of edgesOf[i]) {
+                    for (const [b1, b2] of edgesOf[j]) {
+                        if ((near(a1, b1) && near(a2, b2)) || (near(a1, b2) && near(a2, b1))) {
+                            link(i, j);
+                            break outer;
+                        }
+                    }
+                }
+            }
+        }
+        return adj;
+    }
+
+    /** k-th extra distinct colour (hex) for when the base palette runs out. */
+    static extraColor(k) {
+        const h = ((k * 137.508) % 360) / 360, s = 0.65, l = 0.55;
+        const f = (n) => {
+            const kk = (n + h * 12) % 12;
+            const a = s * Math.min(l, 1 - l);
+            const c = l - a * Math.max(-1, Math.min(kk - 3, 9 - kk, 1));
+            return Math.round(255 * c).toString(16).padStart(2, '0');
+        };
+        return '#' + f(0) + f(8) + f(4);
+    }
+
+    /**
      * Randomly color every face of the current solid so that no two
      * edge-adjacent faces share a color (proper graph coloring).  Uses a
      * greedy algorithm over a shuffled face order with a shuffled palette.
@@ -1029,10 +1146,15 @@ class LayoutManager {
                 if (colors[nb] !== null) used.add(colors[nb]);
             }
             // Pick a random available color from the (shuffled) palette.
-            const avail = palette.filter(c => !used.has(c));
-            colors[fi] = avail.length > 0
-                ? avail[Math.floor(Math.random() * avail.length)]
-                : palette[Math.floor(Math.random() * palette.length)];
+            let avail = palette.filter(c => !used.has(c));
+            // Palette exhausted (a face with 8+ differently-coloured
+            // neighbours): mint a fresh colour rather than break properness.
+            while (avail.length === 0) {
+                const extra = LayoutManager.extraColor(palette.length);
+                palette.push(extra);
+                if (!used.has(extra)) avail = [extra];
+            }
+            colors[fi] = avail[Math.floor(Math.random() * avail.length)];
         }
 
         // Apply to the polyhedron's per-face colors
@@ -1393,10 +1515,44 @@ class LayoutManager {
         // A net with faces but no connections (e.g. a single just-placed
         // polygon, or several disconnected pieces) is still foldable — each
         // face renders as a flat disconnected piece.  Don't bail on it.
-        if (this.freePolygons.length === 0) return;
+        if (this.freePolygons.length === 0) {
+            // The last free polygon was removed (e.g. Delete key).  Without
+            // this reset the stale synthetic polyhedron / faceCoords2D would
+            // keep rendering a ghost face in the 3D viewer and stats.
+            if (this.app.polyhedron && this.app.polyhedron.name === 'Free-Built Net') {
+                this._resetEmptyFreeNet();
+            }
+            return;
+        }
         if (!this._freeNetDirty) return;
         this._syncFreeToLibrary();
         this.buildFreeNetForFolding();
+    }
+
+    /** Return to the pristine empty-canvas state after the last free polygon is gone. */
+    _resetEmptyFreeNet() {
+        this.faceCoords2D = [];
+        this.connections = [];
+        this.connectedComponents = [];
+        this.baseEdges = [];
+        this._dihedralDefaults = null;
+        this._perConnDihedralAngles = null;
+        this.hoveredJunction = null;
+        this.hoveredFaceIdx = null;
+        this.pendingSnap = null;
+        this.snapGuides = [];
+        this.draggedComponent = null;
+        this._freeNetDirty = false;
+        this._matchedSolidName = null;
+        this._matchedSolidTotal = null;
+        this._matchedSolidNet = null;
+        this.app.polyhedron = null;
+        this.app.statName.textContent = '-';
+        this.app.statV.textContent = '0';
+        this.app.statE.textContent = '0';
+        this.app.statF.textContent = '0';
+        this.app.statSubset.classList.add('hidden');
+        this._updateIncompleteBanner();
     }
 
     /**

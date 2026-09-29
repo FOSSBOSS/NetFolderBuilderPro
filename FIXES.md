@@ -134,3 +134,40 @@ assertions fail there (every fix is caught by at least one assertion), and all
   clean.
 - Free-build lifecycle (place → proper-color → clear → exports) clean.
 - Zero console/page errors across the entire run.
+
+
+---
+
+# Review fixes #1–#4 (REVIEW.md, high priority)
+
+Modified: `js/LayoutManager.js` only. New tests are listed below.
+
+| # | Bug | Fix |
+|---|---|---|
+| 1 | Random Proper Coloring on free nets treated every face as adjacent to every other (identity vertex indices after any canvas mouse-move); nets with 8+ mutually constrained faces got adjacent faces with the same colour. Also affected library solids with a face of 8+ neighbours (e.g. truncated dodecahedron, whose decagons have 10). | New `_buildFreeFaceAdjacency()` uses free connections plus geometrically coincident edges. When the 8-colour palette runs out, `LayoutManager.extraColor(k)` mints a new distinct colour instead of repeating one. |
+| 2 | Deleting the last free polygon left a ghost face in the 3D viewer, stale `faceCoords2D`, and stats reading F:1. | `_syncToFolding` now calls the new `_resetEmptyFreeNet()` when no polygons remain (library solids are never touched). |
+| 3 | The R/L handler called `preventDefault()` on every `r`/`l`, breaking Cmd/Ctrl+R, Cmd/Ctrl+L and typing in inputs, and it kept rotating the last-hovered face after the pointer left the canvas. | Handler moved to `handleKeyDown()`; `shouldIgnoreKeyEvent()` skips Cmd/Ctrl/Alt chords and text-entry targets; the key is only consumed when an action happens; `mouseleave` clears the hover state. |
+| 4 | In library mode a seam could be re-joined to any equal-length open edge, so unrelated faces could be glued together and the 3D viewer computed a dihedral between faces that never touch. Snap guides were also drawn for every equal-length pair. | `calculateSnaps()` requires the two edges to join the same pair of polyhedron vertices (`sameVertexPair`) in library mode. Free-build snapping is unchanged. |
+
+## New tests
+
+| File | Covers |
+|---|---|
+| `tests/test-review1-random-coloring.js` | 11 assertions: adjacency of a chain, edge-touching unhinged faces, disjoint faces; 200 proper-colouring runs on a 4×3 grid before/after a mouse-move sync; K12 palette exhaustion; all 120 library solids coloured properly |
+| `tests/test-review2-delete-last-polygon.js` | 30 assertions: real Delete/Backspace path down to zero polygons, middle delete, rebuild after empty, library solid never wiped |
+| `tests/test-review3-keyboard-shortcuts.js` | 58 assertions: Cmd/Ctrl/Alt + R/L, text-entry targets, Backspace in a field, plain R/L still rotate, non-text controls, nothing-to-act-on not swallowed, mouseleave |
+| `tests/test-review4-library-snap.js` | 25 assertions on cube, dodecahedron and J92: true seam still snaps back, no snap onto a non-adjacent face, 150 random drags, guide count, free mode unchanged |
+| `tests/test-browser.js` (new R1–R4 section) | The same four scenarios through real DOM events in headless Chromium |
+
+`tests/helpers/load-app.js` loads the real `js/` sources into Node with a tiny DOM stub, so the unit tests need no browser.
+
+```bash
+node tests/run-unit-tests.js          # or: npm test
+node tests/test-browser.js            # needs puppeteer + Chromium; see env vars at top of file
+```
+
+### Negative control
+
+`NFB_JS_DIR=<copy of pre-fix js/> node tests/run-unit-tests.js` runs the same tests against old code. Against the pre-fix `LayoutManager.js` the four new files report 6, 9, 42 and 9 failures respectively (the key-handler tests use a small shim that reproduces the old inlined handler); against the fixed code all 124 assertions pass.
+
+The browser tests (`test-browser.js`, `test-all-solids.js`) also gained env-var overrides (`PUPPETEER_PATH`, `CHROMIUM_PATH`, `NFB_URL`) so they no longer depend on the original dev machine's paths.

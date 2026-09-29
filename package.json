@@ -1,0 +1,12 @@
+{
+  "name": "netfolderbuilder-pro",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Universal topology engine for polyhedron nets (browser app; no build step).",
+  "scripts": {
+    "test": "node tests/run-unit-tests.js",
+    "test:browser": "node tests/test-browser.js",
+    "test:solids": "node tests/test-all-solids.js",
+    "test:all": "node tests/run-unit-tests.js && node tests/test-browser.js && node tests/test-all-solids.js"
+  }
+}

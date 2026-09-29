@@ -2,14 +2,26 @@
 // UI path, verify stats + layout + 3D rebuild, and exercise the free-build
 // lifecycle (build -> color -> cut -> clear). Fails on any page error.
 'use strict';
-const puppeteer = require('/home/kimi/.npm-global/lib/node_modules/@mermaid-js/mermaid-cli/node_modules/puppeteer');
+const path = require('path');
+// Portable setup — override with env vars:
+//   PUPPETEER_PATH  module path/name (default: `puppeteer`, else the original dev-box path)
+//   CHROMIUM_PATH   browser binary   (default: /usr/bin/chromium)
+//   NFB_URL         page under test  (default: this repo's index.html)
+const puppeteer = (() => {
+    const candidates = [process.env.PUPPETEER_PATH, 'puppeteer', 'puppeteer-core',
+        '/home/kimi/.npm-global/lib/node_modules/@mermaid-js/mermaid-cli/node_modules/puppeteer'].filter(Boolean);
+    for (const c of candidates) { try { return require(c); } catch (_) { /* try next */ } }
+    throw new Error('puppeteer not found — set PUPPETEER_PATH');
+})();
+const CHROMIUM_PATH = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
+const APP_URL = process.env.NFB_URL || 'file://' + path.resolve(__dirname, '..', 'index.html');
 
 let failures = 0;
 const fail = (label, detail) => { failures++; console.log(`FAIL  ${label}  ${detail}`); };
 
 (async () => {
     const browser = await puppeteer.launch({
-        executablePath: '/usr/bin/chromium',
+        executablePath: CHROMIUM_PATH,
         headless: 'new',
         args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader']
     });
@@ -18,7 +30,7 @@ const fail = (label, detail) => { failures++; console.log(`FAIL  ${label}  ${det
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
 
-    await page.goto('file:///tmp/nfb/index.html', { waitUntil: 'networkidle0', timeout: 60000 });
+    await page.goto(APP_URL, { waitUntil: 'networkidle0', timeout: 60000 });
     await page.waitForFunction(() => window.AppState && window.AppState.layoutManager, { timeout: 30000 });
 
     const result = await page.evaluate(() => {
