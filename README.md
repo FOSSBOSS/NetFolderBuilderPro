@@ -1,8 +1,10 @@
 # NetFolderBuilder Pro
 
-**Universal Topology Engine for Polyhedron Nets** — build, unfold, snap, and fold the nets of all 120 convex uniform polyhedra (the 5 Platonic, 13 Archimedean, 5 prisms, 5 antiprisms, and 92 Johnson solids J1–J92), or construct your own free-form nets from a regular-polygon palette and watch them fold into 3D.
+**Universal Topology Engine for Polyhedron Nets** — build, unfold, snap, and fold the nets of a library of 120 convex polyhedra with regular polygon faces (5 Platonic solids, 13 Archimedean solids, 5 prisms, 5 antiprisms, and 92 Johnson solids J1–J92), or construct your own free-form nets from a regular-polygon palette and watch them fold into 3D.
 
-NetFolderBuilder Pro is a single-page, browser-based tool that pairs an interactive 2D net editor with a live Three.js 3D folding viewer. It runs out-of-the-box by double-clicking `index.html` — no build step, no server, no dependencies to install.
+NetFolderBuilder Pro is a single-page, browser-based tool that pairs an interactive 2D net editor with a live Three.js 3D folding viewer. Create printable paper patterns, export folded meshes, or generate solid models for CAD and 3D printing. No build step or local dependencies to install.
+
+**[Launch NetFolderBuilder Pro](https://fossboss.github.io/NetFolderBuilderPro/)**
 
 ---
 
@@ -25,9 +27,9 @@ NetFolderBuilder Pro is a single-page, browser-based tool that pairs an interact
 
 ## Features
 
-### Library mode — all 120 convex uniform polyhedra
+### Library mode — 120 convex polyhedra
 - Browse the full catalog grouped by category: **Platonic**, **Archimedean**, **Prisms**, **Antiprisms**, and **Johnson Solids (J1–J92)**.
-- Selecting a solid auto-generates its spanning-tree net (a single connected, non-overlapping 2D unfolding) and renders the folded 3D solid beside it.
+- Selecting a solid auto-generates its spanning-tree net (a connected 2D unfolding, checked for overlapping faces) and renders the folded 3D solid beside it.
 - Live V / E / F counters (vertices, edges, faces) and a net-validity indicator that turns red when the SAT overlap detector finds overlapping faces.
 
 ### Free-build mode — design your own nets
@@ -37,26 +39,35 @@ NetFolderBuilder Pro is a single-page, browser-based tool that pairs an interact
 
 ### Folding viewer (3D)
 - Animated **Auto Fold** playback that swings faces up along their hinges to the target dihedral angle, then back down, on a loop.
-- Manual fold control via the **Fold Mechanics** slider (0–100%).
+- Manual fold control via the **Fold Mechanics** slider (0–100%). Library solids initially load at 100% fold.
 - Premium dark-mode 3D scene with directional + colored point lighting, soft shadows, and a grid floor.
 - Orbit / pan / zoom with the mouse.
-- Toggles for **wireframe**, **joint vertices**, **face indices**, and **SAT collision detection**.
+- Toggle the 3D wireframe under **3D Render Parameters**. Face indices and overlap detection are managed separately under **2D Render Parameters**.
 
 ### Interaction & editing
 - **Drag** any face to relocate its whole connected region.
 - **`R` / `L` keys** rotate the selected (or hovered) connected region — the selected face is the pivot; the rest of the region swings around it as a rigid body. No detachment occurs.
 - **Scissors (✂️)** appear at every detachable seam; clicking one splits a region (only when it isolates exactly one face).
-- **Edge snapping** — drag an open edge near another open edge of equal length and a dashed pink guide appears; release to snap and weld the seam.
+- **Edge snapping** — drag an open edge near another open edge of equal length and a dashed guide appears (pink by default); release to snap and weld the seam.
 - **Right-click** any face (library or free-build) for a color context menu: per-polygon-type defaults, recent custom colors, or a free-form color picker.
 - **Random Proper Coloring** — click the button in the sidebar to assign every face a random color such that no two edge-adjacent faces share a color (proper graph coloring). Works on library solids and free-build nets alike.
-- **Global Face Color** and **Snap Seam** color pickers in the sidebar.
+- **Face Color** and **Apply Solid Color** restore a uniform color across all faces, including after random or individual recoloring.
+- **Movable instructions** — drag the instructions title bar within the editor, close it with ×, or reopen it using the cube icon in the upper-left corner.
+
+### Render parameters
+The sidebar keeps the main coloring controls visible and groups secondary settings into collapsible sections:
+- **3D Render Parameters** — 3D wireframe and the joint-vertices control.
+- **2D Render Parameters** — face indices, SAT collision detection, snap/fold seam color, monochrome SVG output, and dashed or dotted fold lines.
+- **Export** — all four file export formats and the size control for solid models.
 
 ### Smart folding for custom nets
 When a free-built net does not exactly match any library member, NetFolderBuilder Pro searches the database for the **smallest (fewest-faces) library solid that contains the net as a connected subset**, and folds the net as an incomplete member of that solid — inheriting its dihedral angles. An **Incomplete Fold** banner annotates the builder panel (e.g. *"Folding as an incomplete Tetrahedron — 2 of 4 faces present"*), and the header shows a `subset of <name>` badge.
 
 ### Exporters
-- **SVG Net Pattern** — the flat 2D net with face fills and dashed hinge lines.
+- **SVG Net Pattern** — paper patterns with separate cut and fold lines, optional colored faces, and no background fill. Monochrome is enabled by default.
 - **OBJ Folded Mesh** — the 3D mesh at the current fold percentage, in Wavefront OBJ format.
+- **OpenSCAD Solid** — editable, fully folded solid geometry in native `.scad` format.
+- **STL Solid** — fully folded, validated solid mesh for 3D printing, with adjustable size in millimeters.
 
 ---
 
@@ -68,7 +79,7 @@ Screenshots live in the [`screenshots/`](screenshots) directory.
 
 ## Quick Start
 
-No build tools required. Pick either option:
+No build tools required. Open the [live application](https://fossboss.github.io/NetFolderBuilderPro/) or run it locally using either option below.
 
 ### Option A — double-click (file:// protocol)
 Just open `index.html` in your browser. The scripts are loaded as classic `<script>` tags that register on the `window` namespace, so there are no CORS/ES-module restrictions.
@@ -91,22 +102,41 @@ python3 -m http.server 8000
 ### Load a library solid
 1. Pick a solid from the **Polyhedron Library** dropdown at the top of the sidebar.
 2. Its net appears in the 2D editor (left) and the folded solid in the 3D viewer (right).
-3. Drag the **Fold Mechanics** slider or press **Auto Fold** to animate.
+3. The solid starts at 100% fold. Drag the **Fold Mechanics** slider to unfold it or press **Auto Fold** to animate.
 
 ### Build a net from scratch
 1. Click a shape in the **Free Build Palette** (your cursor turns to `copy`).
 2. Click on the 2D canvas to place it. Repeat with more shapes.
-3. **Drag** a shape's open edge near another shape's open edge of the same length — a dashed pink guide appears. Release the mouse to snap them together.
+3. **Drag** a shape's open edge near another shape's open edge of the same length — a dashed guide appears (pink by default). Release the mouse to snap them together.
 4. Press **`R`** (clockwise) or **`L`** (counter-clockwise) while a face is selected or hovered to rotate that face's whole connected region around the face.
 5. Click a **✂️ scissors** marker at a seam to detach the lone face on that side.
 6. Right-click a face to recolor it.
 7. Use the fold slider / Auto Fold to watch your custom net fold in 3D.
 
+### Color and display
+- Choose a **Face Color** to recolor the model. Click **Apply Solid Color** to clear individual face colors and return to a uniform color, even if the selected color has not changed.
+- Click **Random Proper Coloring** to assign contrasting colors to adjacent faces. Right-click a face for individual color options.
+- Expand **3D Render Parameters** or **2D Render Parameters** for additional controls.
+- Move the instructions panel by its title bar, dismiss it with ×, or toggle it using the cube icon in the header. The panel retains its moved position when reopened during the same session.
+
+### Print a paper net
+1. Arrange the net in the 2D editor and check for overlap warnings.
+2. Expand **2D Render Parameters** and leave **Monochrome (ink saving)** enabled for a plain line drawing, or disable it for colored faces.
+3. Choose dashed or dotted **Fold Lines**. In color mode, the **Snap / Fold Seam** picker sets their color.
+4. Expand **Export** and select **Export SVG Net Pattern**.
+5. Open the SVG in a vector editor or print it at the desired scale. Cut along solid lines and fold along broken lines.
+
+### Export a solid for CAD or 3D printing
+1. Select a library solid or construct a complete, closed convex net.
+2. Expand **Export** and set **Longest dimension (mm)** (default: 50).
+3. Choose **Export OpenSCAD Solid** for editable CAD geometry or **Export STL Solid** for a slicer.
+4. Both solid exporters automatically use 100% fold, regardless of the slider position, and restore the previous fold state afterward.
+
 ### Tips
 - **Scroll** to zoom; **drag empty space** to pan.
 - The header's **NET VALID** pill turns into **OVERLAP WARNING** (red) when faces overlap in the 2D layout.
 - The **Clear Canvas** button wipes everything and resets the selector.
-- Click **Random Proper Coloring** in the Render Parameters section to instantly recolor every face so that no two edge-adjacent faces share a color. The result is always a valid graph coloring, with random variation each click.
+- The **NET VALID** indicator checks flat-layout overlap; it does not certify that a folded mesh is a closed, printable solid.
 
 ---
 
@@ -122,11 +152,15 @@ index.html
   └─ js/Polygon.js          ← regular-polygon primitive for free-build mode
   └─ js/LayoutManager.js    ← 2D canvas: drag, snap, rotate, scissors, colors, sync
   └─ js/FoldingRenderer.js  ← Three.js 3D viewer: pivot hierarchy, fold animation
-  └─ js/App.js              ← AppState coordinator: UI bindings, stats, exporters, loop
+  └─ js/App.js              ← AppState coordinator: UI bindings, stats, SVG/OBJ, loop
+  └─ js/SolidExporters.js   ← Fully folded OpenSCAD/STL export and mesh validation
 ```
 
 ### `App.js` — `AppState`
 The central coordinator. Owns the global render parameters, wires up DOM listeners (selector, fold slider, checkboxes, color pickers, exporters), populates the library dropdown from `PolyCategories`, drives the auto-fold animation loop, and triggers SVG/OBJ export. Delegates 2D work to `LayoutManager` and 3D work to `FoldingRenderer`.
+
+### `SolidExporters.js`
+Collects the folded face mesh at 100%, transforms vertices to world coordinates, welds coincident vertices within a tolerance, and validates the triangulated surface. The exporter checks convexity, edge incidence, connectivity, and positive volume before writing a file. It scales the model uniformly to the requested bounding-box dimension, centers it in X/Y, and places its minimum Z at zero. Native OpenSCAD and ASCII STL output are generated in the browser without extra dependencies.
 
 ### `LayoutManager.js`
 The 2D interactive canvas. Responsibilities:
@@ -153,7 +187,7 @@ Builds a face-count-signature → polyhedron lookup table from `PolyRegistry` at
 A regular-polygon primitive (triangle … decagon) with absolute-vertex computation, point-in-polygon test, per-side default colors, and JSON serialization. Used only in free-build mode.
 
 ### `PolyRegistry.js`
-The compiled dataset: vertices and faces for all 120 convex uniform polyhedra, plus the `PolyCategories` array that drives the grouped dropdown.
+The compiled dataset: vertices and faces for the 120 cataloged convex polyhedra, plus the `PolyCategories` array that drives the grouped dropdown.
 
 ---
 
@@ -184,9 +218,9 @@ With the adjacency graph built, `applyRandomProperColoring()` runs a greedy prop
 1. The face order is randomly shuffled for variety.
 2. An 8-color palette (red, amber, yellow, green, cyan, blue, violet, pink) is randomly shuffled each invocation.
 3. For each face in order, the algorithm collects colors already used by its colored neighbours, then picks a random colour from the palette that is **not** in that forbidden set.
-4. If all eight colours are exhausted (impossible for any planar graph by the four-color theorem), a fallback picks randomly from the palette.
+4. If all eight colours are exhausted, a fallback picks randomly from the palette. The four-color theorem does not guarantee success for an arbitrary greedy ordering.
 
-The result is a proper coloring (no two adjacent faces share a colour) that differs each time the button is clicked. Colours are written to `polyhedron.faceColors` for the 3D renderer and mirrored to `freePolygons[i].color` for free-build 2D rendering.
+The goal is a proper coloring (no two adjacent faces share a colour), with random variation on each click. Colours are written to `polyhedron.faceColors` for the 3D renderer and mirrored to `freePolygons[i].color` for free-build 2D rendering.
 
 ---
 
@@ -216,17 +250,38 @@ Each entry has:
 ## Exporters
 
 ### SVG Net Pattern
-Downloads an `.svg` of the current 2D net. Each face is a `<polygon>` filled with the face color at low opacity and stroked in slate. Hinge (interior connection) edges are drawn as dashed lines in the snap-seam color.
+Downloads an `.svg` of the current 2D layout, using the settings under **2D Render Parameters**.
+
+| Property | Monochrome (default) | Color |
+|---|---|---|
+| Background | Transparent | Transparent |
+| Face fills | None | Current face colors at 20% opacity |
+| Cut lines | Solid black | Solid black |
+| Fold lines | Black | Snap / Fold Seam color |
+| Fold line style | Dashed or dotted | Dashed or dotted |
+
+Face fills, cut lines and fold lines are written to separate SVG groups (`faces`, `cut-lines`, `fold-lines`) for convenient editing in tools such as Inkscape. Each connected hinge is emitted once, without a solid cut stroke underneath it. The SVG follows the current layout, not the fold slider or the solid export size setting.
 
 ### OBJ Folded Mesh
-Downloads a `.obj` of the 3D mesh at the current fold percentage. Traverses the pivot hierarchy, bakes each face's vertices to world space, and emits `v`/`f` records.
+Downloads a `.obj` of the 3D mesh at the current fold percentage. Traverses the pivot hierarchy, bakes each face's vertices to world space, and emits `v`/`f` records. This format is useful for capturing intermediate folding states and does not require a closed solid.
+
+### OpenSCAD Solid
+Downloads a `.scad` file containing native `polyhedron()` geometry, with explicit vertex and triangular face arrays. The `size_mm` parameter can be edited in OpenSCAD to rescale the exported solid without changing its proportions. No external STL import is required.
+
+### STL Solid
+Downloads an ASCII `.stl` representing the closed surface of the fully folded model. The file describes a solid volume rather than a collection of separate paper faces; wall count and infill are configured in the slicer, not in the STL.
+
+### Solid export size and validation
+Both OpenSCAD and STL exports share the **Longest dimension (mm)** control (default 50 mm, accepted range 0.1–10,000 mm). The value sets the largest X, Y or Z bounding-box extent of the folded model, not the length of an individual edge. All proportions are preserved. The model is centered in X/Y with its lowest point at Z = 0.
+
+The exporters check that the folded geometry represents one closed convex solid. Incomplete nets, misaligned seams, non-manifold edges and non-convex geometry can cause export to be rejected with an error message in the sidebar. They do not silently replace the geometry with a convex hull or fill missing faces. STL coordinates are intended to be interpreted as millimeters.
 
 ---
 
 ## Project Structure
 
 ```
-NetFolderBuilderV2/
+NetFolderBuilderPro/
 ├── index.html              # App shell: layout, CDN loads, module script tags
 ├── index.css               # Premium dark theme, fonts, scrollbars, color context menu
 ├── js/
@@ -236,9 +291,13 @@ NetFolderBuilderV2/
 │   ├── Polygon.js          # Regular-polygon primitive (free-build mode)
 │   ├── LayoutManager.js    # 2D canvas editor: drag/snap/rotate/scissors/color
 │   ├── FoldingRenderer.js  # Three.js 3D viewer: pivot hierarchy + fold animation
-│   └── App.js              # AppState: UI wiring, stats, exporters, animation loop
+│   ├── App.js              # AppState: UI wiring, SVG/OBJ export, animation loop
+│   └── SolidExporters.js   # OpenSCAD/STL export, scaling, validation
 ├── screenshots/            # UI screenshots
-├── one-shot/               # Original monolithic prototype (for reference)
+├── tests/                  # Automated tests
+├── package.json            # Development/test configuration
+├── FIXES.md                # Fix documentation
+├── REVIEW.md               # Code review notes
 ├── implementation_plan.md  # Original refactoring plan
 ├── implementation_plan.html
 ├── task.md                 # Execution checklist
@@ -249,7 +308,17 @@ NetFolderBuilderV2/
 
 ## Recent Fixes
 
-Three issues addressed in the latest pass:
+### Interface and export improvements
+
+- Library models now load at 100% fold.
+- The instructions overlay can be moved, closed and reopened using the header cube icon.
+- **Apply Solid Color** clears per-face color overrides, fixing the inability to return to a uniform color after random proper coloring.
+- Render controls are split into collapsible 3D and 2D sections; the common coloring controls remain visible.
+- The **Export** section is collapsible and includes SVG, OBJ, OpenSCAD and STL.
+- SVG export defaults to monochrome with a transparent background, independent cut and fold strokes, and a choice of dashed or dotted hinges. Color mode retains individual face colors.
+- OpenSCAD and STL exporters use the fully folded mesh, validate closed convex geometry and support size selection in millimeters.
+
+### Earlier fixes
 
 1. **Color palette broken for library members.** After recoloring a single library face, the `faceColors` array became sparse and the 2D renderer crashed on `undefined.startsWith('#')`, making the palette appear dead. Fixed by falling back to the global Face Color for unset entries. (`LayoutManager.draw`)
 
@@ -259,9 +328,9 @@ Three issues addressed in the latest pass:
 
 4. **Rotate detached faces.** Pressing `R`/`L` on a selected free-build face used to delete its connections and spin it alone. Now the entire connected region rotates as a rigid body around the selected face (the pivot), with no detachment — only the scissors tool splits regions. (`LayoutManager._getFreeComponent` / `rotateFreeComponent`)
 
-5. **Random Proper Coloring.** Added a **Random Proper Coloring** button in the Render Parameters section that assigns every face a random colour such that no two edge-adjacent faces share a colour. The algorithm builds the face-adjacency graph (via shared vertex indices for library solids, geometric edge matching for free-build nets), then runs a greedy proper coloring with a shuffled 8-color palette and random face order — producing a different valid coloring on every click. (`LayoutManager.applyRandomProperColoring` / `_buildFaceAdjacency`)
+5. **Random Proper Coloring.** Added a **Random Proper Coloring** button in the sidebar that assigns every face a random colour such that no two edge-adjacent faces share a colour. The algorithm builds the face-adjacency graph (via shared vertex indices for library solids, geometric edge matching for free-build nets), then runs a greedy proper coloring with a shuffled 8-color palette and random face order — producing a different valid coloring on every click. (`LayoutManager.applyRandomProperColoring` / `_buildFaceAdjacency`)
 
-### Code-review follow-up pass
+### Earlier code-review follow-up pass
 
 Issues found in a full-project code review, fixed and covered by automated tests (`tests/` — Node unit tests plus a headless-Chromium integration suite; 32 assertions, all validated to fail on the pre-fix code):
 
@@ -288,6 +357,9 @@ Issues found in a full-project code review, fixed and covered by automated tests
 - **Subset matching is adjacency-aware, not isomorphic.** The bipartite check verifies that each net face can be hosted by a solid face of the same type with sufficient neighbours — a strong proxy for "connected subgraph" but not a full subgraph-isomorphism guarantee.
 - **Scissors only detach single-face leaves.** A seam is only cuttable if cutting it isolates exactly one face, to prevent accidentally shattering a net into many pieces.
 - **OBJ export** bakes the current fold state; partially folded meshes are intentionally included.
+- **Solid exports require a closed convex mesh.** A custom net may fold visually but still fail validation. OpenSCAD/STL export is not a mesh-repair tool, and not every possible layout will produce a valid solid.
+- **SVG export is a net drawing.** It does not automatically add glue tabs or set the paper pattern's physical dimensions from the solid export size control.
+- **Show Joint Vertices** is present in the UI, but its rendering behavior is not currently implemented.
 
 ---
 
