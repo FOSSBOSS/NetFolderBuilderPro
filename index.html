@@ -125,50 +125,49 @@
             </div>
 
             <!-- Parameters panel -->
-            <div class="p-4 border-b border-slate-800 flex flex-col gap-4">
-                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5 flex items-center gap-2">
-                    <i data-lucide="sliders" class="w-4 h-4 text-indigo-400"></i> Render Parameters
-                </label>
-
-                <div class="space-y-2.5 text-xs">
-                    <label class="flex items-center gap-2.5 cursor-pointer select-none text-slate-300 hover:text-white transition-colors">
-                        <input id="chk-wireframe" type="checkbox" checked class="rounded border-slate-800 bg-slate-950 text-indigo-600 focus:ring-0 w-4 h-4">
-                        <span>3D Solid Wireframe</span>
-                    </label>
-                    <label class="flex items-center gap-2.5 cursor-pointer select-none text-slate-300 hover:text-white transition-colors">
-                        <input id="chk-vertices" type="checkbox" checked class="rounded border-slate-800 bg-slate-950 text-indigo-600 focus:ring-0 w-4 h-4">
-                        <span>Show Joint Vertices</span>
-                    </label>
-                    <label class="flex items-center gap-2.5 cursor-pointer select-none text-slate-300 hover:text-white transition-colors">
-                        <input id="chk-labels" type="checkbox" checked class="rounded border-slate-800 bg-slate-950 text-indigo-600 focus:ring-0 w-4 h-4">
-                        <span>Draw Face Indices</span>
-                    </label>
-                    <label class="flex items-center gap-2.5 cursor-pointer select-none text-slate-300 hover:text-white transition-colors">
-                        <input id="chk-collision" type="checkbox" checked class="rounded border-slate-800 bg-slate-950 text-indigo-600 focus:ring-0 w-4 h-4">
-                        <span>Active SAT Collisions</span>
-                    </label>
+            <div class="p-4 border-b border-slate-800 flex flex-col gap-3 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="color-face" class="text-slate-300">Face Color</label>
+                    <input id="color-face" type="color" value="#6366f1" class="w-7 h-7 border-0 bg-transparent cursor-pointer rounded-lg overflow-hidden">
+                    <button id="btn-solid-color" type="button" class="px-2 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700" title="Apply the selected color to every face">Apply Solid Color</button>
                 </div>
-
-                <div class="space-y-2.5 border-t border-slate-800/60 pt-3">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-400">Face Color:</span>
-                        <div class="flex items-center gap-2">
-                            <input id="color-face" type="color" value="#6366f1" class="w-7 h-7 border-0 bg-transparent cursor-pointer rounded-lg overflow-hidden">
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-400">Snap Seam:</span>
-                        <div class="flex items-center gap-2">
-                            <input id="color-snap" type="color" value="#ec4899" class="w-7 h-7 border-0 bg-transparent cursor-pointer rounded-lg overflow-hidden">
-                        </div>
-                    </div>
-                </div>
-
                 <button id="btn-random-color" class="w-full mt-1 py-2 bg-gradient-to-r from-emerald-600/80 to-teal-600/80 hover:from-emerald-500 hover:to-teal-500 transition-colors text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 border border-emerald-500/40 shadow-md shadow-emerald-900/30 active:scale-95" title="Randomly color the solid so no two edge-adjacent faces share a color">
                     <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Random Proper Coloring
                 </button>
+                <details class="border-t border-slate-800 pt-3">
+                    <summary class="cursor-pointer font-bold text-slate-400 uppercase tracking-wider">3D Render Parameters</summary>
+                    <div class="space-y-2.5 pt-3">
+                        <label class="flex items-center gap-2.5 cursor-pointer text-slate-300"><input id="chk-wireframe" type="checkbox" checked class="rounded border-slate-800 bg-slate-950 text-indigo-600 focus:ring-0 w-4 h-4"><span>3D Solid Wireframe</span></label>
+                        <label class="flex items-center gap-2.5 cursor-pointer text-slate-300"><input id="chk-vertices" type="checkbox" checked class="rounded border-slate-800 bg-slate-950 text-indigo-600 focus:ring-0 w-4 h-4"><span>Show Joint Vertices</span></label>
+                    </div>
+                </details>
+                <details class="border-t border-slate-800 pt-3">
+                    <summary class="cursor-pointer font-bold text-slate-400 uppercase tracking-wider">2D Render Parameters</summary>
+                    <div class="space-y-2.5 pt-3">
+                        <label class="flex items-center gap-2.5 cursor-pointer text-slate-300"><input id="chk-labels" type="checkbox" checked class="rounded border-slate-800 bg-slate-950 text-indigo-600 focus:ring-0 w-4 h-4"><span>Draw Face Indices</span></label>
+                        <label class="flex items-center gap-2.5 cursor-pointer text-slate-300"><input id="chk-collision" type="checkbox" checked class="rounded border-slate-800 bg-slate-950 text-indigo-600 focus:ring-0 w-4 h-4"><span>Active SAT Collisions</span></label>
+                        <div class="flex items-center justify-between">
+                            <label for="color-snap" class="text-slate-300">Snap / Fold Seam</label>
+                            <input id="color-snap" type="color" value="#ec4899" class="w-7 h-7 border-0 bg-transparent cursor-pointer rounded-lg overflow-hidden">
+                        </div>
+                        <div class="border-t border-slate-800 pt-3 space-y-2.5">
+                            <div class="font-bold text-slate-400 uppercase tracking-wider">SVG Export</div>
+                            <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+                                <input id="chk-svg-monochrome" type="checkbox" checked class="w-4 h-4">
+                                Monochrome (ink saving)
+                            </label>
+                            <label class="flex items-center justify-between gap-2 text-slate-300">
+                                Fold Lines
+                                <select id="svg-fold-style" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1">
+                                    <option value="dash">Dashed</option>
+                                    <option value="dot">Dotted</option>
+                                </select>
+                            </label>
+                            <p class="text-slate-500">Solid lines = cut. Broken lines = fold. No background fill.</p>
+                        </div>
+                    </div>
+                </details>
             </div>
-
             <!-- Exporters -->
             <div class="p-4 flex flex-col gap-2 mt-auto shrink-0">
                 <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-2">

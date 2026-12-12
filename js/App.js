@@ -150,9 +150,10 @@ class AppState {
         bindCheckbox(this.chkCollision, 'activeSAT');
 
         this.colorFace.addEventListener('input', (e) => {
-            this.renderParams.colorFace = e.target.value;
-            this.layoutManager.draw();
-            this.update3DViewer();
+            this.applySolidFaceColor(e.target.value);
+        });
+        document.getElementById('btn-solid-color').addEventListener('click', () => {
+            this.applySolidFaceColor(this.colorFace.value);
         });
         this.colorSnap.addEventListener('input', (e) => {
             this.renderParams.colorSnap = e.target.value;
@@ -257,71 +258,81 @@ class AppState {
         requestAnimationFrame(tick);
     }
 
-    triggerSvgExport() {
-        // Nothing to export on an empty canvas (no solid loaded / after Clear).
-        if (!this.polyhedron || !this.polyhedron.faces ||
-            !this.layoutManager.faceCoords2D || this.layoutManager.faceCoords2D.length === 0) {
-            return;
+    applySolidFaceColor(color) {
+        this.renderParams.colorFace = color;
+        if (this.polyhedron) delete this.polyhedron.faceColors;
+        const layout = this.layoutManager;
+        if (layout.freePolygons.length) {
+            layout.freePolygons.forEach(p => p.setColor(color));
+            layout._freeNetDirty = true;
         }
-        const faces = this.polyhedron.faces;
-        const coords = this.layoutManager.faceCoords2D;
-        const connections = this.layoutManager.connections;
+        this.update3DViewer();
+        layout.draw();
+    }
 
-        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-        coords.forEach(faceCoords => {
-            if (!faceCoords) return;
-            faceCoords.forEach(p => {
-                if (p.x < minX) minX = p.x;
-                if (p.x > maxX) maxX = p.x;
-                if (p.y < minY) minY = p.y;
-                if (p.y > maxY) maxY = p.y;
+    triggerSvgExport() {
+        const poly = this.polyhedron;
+        const layout = this.layoutManager;
+        const coords = layout.faceCoords2D;
+        if (!poly || !coords || !coords.length) return;
+        const all = coords.flatMap(face => face || []);
+        if (!all.length || all.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y))) return;
+        const minX = Math.min(...all.map(p => p.x));
+        const minY = Math.min(...all.map(p => p.y));
+        const maxX = Math.max(...all.map(p => p.x));
+        const maxY = Math.max(...all.map(p => p.y));
+        const padding = 30;
+        const w = maxX - minX + 2 * padding;
+        const h = maxY - minY + 2 * padding;
+        const mono = document.getElementById('chk-svg-monochrome').checked;
+        const dotted = document.getElementById('svg-fold-style').value === 'dot';
+        const seam = mono ? '#000000' : this.renderParams.colorSnap;
+        const dash = dotted ? '0.5 4' : '5 4';
+        const cap = dotted ? 'round' : 'butt';
+        const x = p => (p.x - minX + padding).toFixed(2);
+        const y = p => (p.y - minY + padding).toFixed(2);
+        const line = (a,b) => `<line x1="${x(a)}" y1="${y(a)}" x2="${x(b)}" y2="${y(b)}"/>`;
+        const escapeAttr = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const hinges = new Set();
+        const foldLines = [];
+        // Mark both face-local edges of each active hinge. Emit it only once.
+        for (const c of layout.connections) {
+            const a = coords[c.parent], b = coords[c.child];
+            const i = c.parentEdgeIdx, j = c.childEdgeIdx;
+            if (!a || !b || !Number.isInteger(i) || !Number.isInteger(j) ||
+                i < 0 || j < 0 || i >= a.length || j >= b.length) continue;
+            const ka = `${c.parent}:${i}`, kb = `${c.child}:${j}`;
+            if (hinges.has(ka) || hinges.has(kb)) continue;
+            hinges.add(ka); hinges.add(kb);
+            foldLines.push(line(a[i], a[(i + 1) % a.length]));
+        }
+        const fills = [], cuts = [];
+        coords.forEach((face, fi) => {
+            if (!face || face.length < 3) return;
+            if (!mono) {
+                const color = (poly.faceColors && poly.faceColors[fi]) || this.renderParams.colorFace;
+                const pts = face.map(p => `${x(p)},${y(p)}`).join(' ');
+                fills.push(`<polygon points="${pts}" fill="${escapeAttr(color)}" fill-opacity="0.2" stroke="none"/>`);
+            }
+            face.forEach((p, i) => {
+                if (!hinges.has(`${fi}:${i}`)) cuts.push(line(p, face[(i+1) % face.length]));
             });
         });
-        if (!isFinite(minX) || !isFinite(maxX) || !isFinite(minY) || !isFinite(maxY)) return;
-
-        const padding = 30;
-        const w = (maxX - minX) + padding * 2;
-        const h = (maxY - minY) + padding * 2;
-
-        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">\n`;
-        svg += `  <rect width="100%" height="100%" fill="#020617"/>\n`;
-
-        // Draw solid polygons — per-face color when set (same fallback chain
-        // as the 2D canvas).  fill-opacity works for hex AND named colors,
-        // unlike appending a '33' alpha suffix which only works for hex.
-        coords.forEach((faceCoords, idx) => {
-            if (!faceCoords) return;
-            const faceColor = (this.polyhedron.faceColors && this.polyhedron.faceColors[idx])
-                || this.renderParams.colorFace;
-            const pts = faceCoords.map(p => `${(p.x - minX + padding).toFixed(2)},${(p.y - minY + padding).toFixed(2)}`).join(' ');
-            svg += `  <polygon points="${pts}" fill="${faceColor}" fill-opacity="0.2" stroke="#475569" stroke-width="1.5" />\n`;
-        });
-
-        // Draw hinge lines (interior connections) - dashed
-        connections.forEach(conn => {
-            const parentFace = faces[conn.parent];
-            const uIdx = parentFace.indexOf(conn.u);
-            const vIdx = parentFace.indexOf(conn.v);
-            const pA = coords[conn.parent][uIdx];
-            const pB = coords[conn.parent][vIdx];
-
-            const x1 = pA.x - minX + padding;
-            const y1 = pA.y - minY + padding;
-            const x2 = pB.x - minX + padding;
-            const y2 = pB.y - minY + padding;
-
-            svg += `  <line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${this.renderParams.colorSnap}" stroke-width="2.5" stroke-dasharray="4,4" />\n`;
-        });
-
-        svg += `</svg>`;
-
-        const blob = new Blob([svg], { type: 'image/svg+xml' });
+        // No background rectangle. Cut and fold strokes are independent.
+        const svg = [
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`,
+            '<g id="faces">', ...fills, '</g>',
+            '<g id="cut-lines" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round">', ...cuts, '</g>',
+            `<g id="fold-lines" fill="none" stroke="${escapeAttr(seam)}" stroke-width="1.5" stroke-dasharray="${dash}" stroke-linecap="${cap}">`,
+            ...foldLines, '</g>', '</svg>'
+        ].join('\n');
+        const blob = new Blob([svg], {type:'image/svg+xml'});
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `${this.polyhedron.name}_net_pattern.svg`;
+        link.download = `${poly.name}_net_pattern.svg`;
         link.click();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     triggerObjExport() {
