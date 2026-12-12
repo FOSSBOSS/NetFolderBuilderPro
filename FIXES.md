@@ -1,3 +1,36 @@
+# Fossboss fixes / mods:
+
+After clicking Random Proper Coloring, a user may select a face color for all
+faces. formerly, after clicking random, returning to a single color face was 
+not possible.
+
+add screenshots/
+
+SVG export now includes a monochome option under 2D rendering.
+SVG exports no longer export the background as well.
+
+Instructions menu is now closable. Reopen it by clicking the top left cube icon. 
+
+Group functions 3D RENDER PARAMETERS, 2D RENDER PARAMETERS, EXPORT dropdowns.
+[+] This scales beter across various large screens. 
+[+] 2D parameters, Draw face indicies, and Active SAT are here.
+
+Add OpenSCAD and STL Export types for 3D (solid) models.
+
+# Todo / FIX:
+
+[-] Smaller screens will over lap the 3D workspace over the 2D workspace. 
+Becuase scroll is zoom, and grab/ drag is pan, the 2D space in not able
+to be moved to. 
+--Might make the 3D Folding Viewer (with the eyeball), and 2D Universal Editor
+clickable links to toggle to covered views. or maybe there is a less jank solution.
+
+[+] Add Paper folding flange to printable SVGs (place to cut and glue paper craft models.)
+This should not be visible in the 2D render, or not by default. 
+(not sure how to implement that, so its ponies for now.)
+
+
+
 # NetFolderBuilder Pro — Code-Review Fixes & Test Report
 
 All issues from the review were implemented in the suggested fix order and are
