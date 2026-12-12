@@ -243,5 +243,157 @@
             }
         });
     </script>
+    
+<script>
+(() => {
+    const workspace = document.getElementById('workspace-container');
+
+    const cubeIcon = document.querySelector(
+        'header [data-lucide="box"], header .lucide-box'
+    );
+
+    const helpIcon = workspace.querySelector(
+        '[data-lucide="help-circle"], .lucide-circle-help, .lucide-help-circle'
+    );
+
+    if (!cubeIcon || !helpIcon) return;
+
+    const title = helpIcon.parentElement;
+    const panel = title.parentElement;
+
+    // Convert the cube icon into a button.
+    const original = cubeIcon.parentElement;
+    const toggle = document.createElement('button');
+
+    toggle.type = 'button';
+    toggle.className = original.className;
+    toggle.classList.add('cursor-pointer', 'hover:bg-indigo-500/30');
+    toggle.title = 'Toggle instructions';
+    toggle.setAttribute('aria-label', 'Toggle instructions');
+    toggle.setAttribute('aria-controls', 'instructions-panel');
+    toggle.setAttribute('aria-expanded', 'true');
+
+    toggle.append(...original.childNodes);
+    original.replaceWith(toggle);
+
+    // Configure the instructions panel.
+    panel.id = 'instructions-panel';
+    panel.style.zIndex = '3';
+
+    title.style.cursor = 'grab';
+    title.style.touchAction = 'none';
+    title.style.userSelect = 'none';
+
+    // Create the close button.
+    const close = document.createElement('button');
+
+    close.type = 'button';
+    close.innerHTML = '&times;';
+    close.title = 'Close instructions';
+    close.setAttribute('aria-label', 'Close instructions');
+
+    close.className =
+        'ml-auto px-2 text-xl leading-none text-slate-400 ' +
+        'hover:text-red-400 cursor-pointer';
+
+    title.appendChild(close);
+
+    // Show / hide.
+    let visible = true;
+
+    function setVisible(value) {
+        visible = value;
+        panel.style.display = visible ? '' : 'none';
+        toggle.setAttribute('aria-expanded', String(visible));
+
+        if (visible) clampPosition();
+    }
+
+    close.addEventListener('click', () => {
+        setVisible(false);
+        toggle.focus();
+    });
+
+    toggle.addEventListener('click', () => {
+        setVisible(!visible);
+    });
+
+    // Keep the panel inside the editor.
+    function movePanel(x, y) {
+        const maxX = Math.max(
+            0, workspace.clientWidth - panel.offsetWidth
+        );
+
+        const maxY = Math.max(
+            0, workspace.clientHeight - panel.offsetHeight
+        );
+
+        panel.style.left =
+            Math.max(0, Math.min(x, maxX)) + 'px';
+
+        panel.style.top =
+            Math.max(0, Math.min(y, maxY)) + 'px';
+    }
+
+    function clampPosition() {
+        if (!visible || !panel.style.top) return;
+
+        movePanel(
+            parseFloat(panel.style.left),
+            parseFloat(panel.style.top)
+        );
+    }
+
+    // Dragging, with mouse and touchscreen support.
+    let drag = null;
+
+    title.addEventListener('pointerdown', e => {
+        if (e.target.closest('button') || e.button !== 0 || drag) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        drag = {
+            id: e.pointerId,
+            x: e.clientX,
+            y: e.clientY,
+            left: panel.offsetLeft,
+            top: panel.offsetTop
+        };
+
+        panel.style.width = panel.offsetWidth + 'px';
+        panel.style.right = 'auto';
+        panel.style.bottom = 'auto';
+
+        movePanel(drag.left, drag.top);
+
+        title.style.cursor = 'grabbing';
+        title.setPointerCapture(e.pointerId);
+    });
+
+    title.addEventListener('pointermove', e => {
+        if (!drag || drag.id !== e.pointerId) return;
+
+        movePanel(
+            drag.left + e.clientX - drag.x,
+            drag.top + e.clientY - drag.y
+        );
+    });
+
+    function stopDragging(e) {
+        if (!drag || drag.id !== e.pointerId) return;
+
+        drag = null;
+        title.style.cursor = 'grab';
+    }
+
+    title.addEventListener('pointerup', stopDragging);
+    title.addEventListener('pointercancel', stopDragging);
+    title.addEventListener('lostpointercapture', stopDragging);
+
+    window.addEventListener('resize', clampPosition);
+})();
+</script>
+
 </body>
 </html>
