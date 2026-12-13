@@ -1,0 +1,72 @@
+solid NetFolderBuilderPro
+  facet normal 1e-8 -1e-8 1
+    outer loop
+      vertex -13.76275629 -11.91890664 50
+      vertex 13.7627494 -11.91890646 49.99999965
+      vertex -0.00000675 11.91888417 49.99999998
+    endloop
+  endfacet
+  facet normal 4.7e-7 -0.94280877 -0.33333411
+    outer loop
+      vertex 7.2e-7 -3.97293726 0
+      vertex 13.7627576 -11.91888614 22.47449786
+      vertex -13.7627576 -11.9188892 22.47446752
+    endloop
+  endfacet
+  facet normal -0.81649648 0.47140488 -0.33333307
+    outer loop
+      vertex 7.2e-7 -3.97293726 0
+      vertex -13.7627576 -11.9188892 22.47446752
+      vertex 3e-8 11.91890664 22.47449799
+    endloop
+  endfacet
+  facet normal 0.81649671 0.47140465 -0.33333285
+    outer loop
+      vertex 7.2e-7 -3.97293726 0
+      vertex 3e-8 11.91890664 22.47449799
+      vertex 13.7627576 -11.91888614 22.47449786
+    endloop
+  endfacet
+  facet normal 1e-8 -1 -7.4e-7
+    outer loop
+      vertex 13.7627576 -11.91888614 22.47449786
+      vertex 13.7627494 -11.91890646 49.99999965
+      vertex -13.76275629 -11.91890664 50
+    endloop
+  endfacet
+  facet normal 1.1e-7 -1 -6.3e-7
+    outer loop
+      vertex 13.7627576 -11.91888614 22.47449786
+      vertex -13.76275629 -11.91890664 50
+      vertex -13.7627576 -11.9188892 22.47446752
+    endloop
+  endfacet
+  facet normal -0.86602549 0.49999985 3.6e-7
+    outer loop
+      vertex -13.7627576 -11.9188892 22.47446752
+      vertex -13.76275629 -11.91890664 50
+      vertex -0.00000675 11.91888417 49.99999998
+    endloop
+  endfacet
+  facet normal -0.86602541 0.49999999 1.9e-7
+    outer loop
+      vertex -13.7627576 -11.9188892 22.47446752
+      vertex -0.00000675 11.91888417 49.99999998
+      vertex 3e-8 11.91890664 22.47449799
+    endloop
+  endfacet
+  facet normal 0.86602538 0.50000004 6.2e-7
+    outer loop
+      vertex 3e-8 11.91890664 22.47449799
+      vertex -0.00000675 11.91888417 49.99999998
+      vertex 13.7627494 -11.91890646 49.99999965
+    endloop
+  endfacet
+  facet normal 0.86602538 0.50000004 6.3e-7
+    outer loop
+      vertex 3e-8 11.91890664 22.47449799
+      vertex 13.7627494 -11.91890646 49.99999965
+      vertex 13.7627576 -11.91888614 22.47449786
+    endloop
+  endfacet
+endsolid NetFolderBuilderPro

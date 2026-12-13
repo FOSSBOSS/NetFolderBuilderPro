@@ -1,0 +1,100 @@
+solid NetFolderBuilderPro
+  facet normal -1e-8 0 1
+    outer loop
+      vertex -11.4626635 -6.91394686 41.47911368
+      vertex 18.74398643 -6.9139469 41.4791139
+      vertex 3.64066179 19.24580065 41.47911375
+    endloop
+  endfacet
+  facet normal 0.68658924 0.39640216 0.60947563
+    outer loop
+      vertex 3.64066179 19.24580065 41.47911375
+      vertex 18.74398643 -6.9139469 41.4791139
+      vertex 25 14.13777093 20.73955128
+    endloop
+  endfacet
+  facet normal 0.28439449 0.95700005 0.05718989
+    outer loop
+      vertex 3.64066179 19.24580065 41.47911375
+      vertex 25 14.13777093 20.73955128
+      vertex -2.61535225 22.85767709 12.14893066
+    endloop
+  endfacet
+  facet normal 0.40219455 0.56059728 -0.72385788
+    outer loop
+      vertex -2.61535225 22.85767709 12.14893066
+      vertex 25 14.13777093 20.73955128
+      vertex 9.8966791 -1.80596393 0
+    endloop
+  endfacet
+  facet normal -0.4021944 0.2322061 -0.88561842
+    outer loop
+      vertex -2.61535225 22.85767709 12.14893066
+      vertex 9.8966791 -1.80596393 0
+      vertex -17.71866626 -3.30205381 12.14895225
+    endloop
+  endfacet
+  facet normal -0.28439455 -0.62860962 -0.72385751
+    outer loop
+      vertex -17.71866626 -3.30205381 12.14895225
+      vertex 9.8966791 -1.80596393 0
+      vertex 3.64067751 -22.85767709 20.73955436
+    endloop
+  endfacet
+  facet normal -0.68658882 -0.72479305 0.05719118
+    outer loop
+      vertex -17.71866626 -3.30205381 12.14895225
+      vertex 3.64067751 -22.85767709 20.73955436
+      vertex -11.4626635 -6.91394686 41.47911368
+    endloop
+  endfacet
+  facet normal -1e-8 -0.79280457 0.60947593
+    outer loop
+      vertex -11.4626635 -6.91394686 41.47911368
+      vertex 3.64067751 -22.85767709 20.73955436
+      vertex 18.74398643 -6.9139469 41.4791139
+    endloop
+  endfacet
+  facet normal -0.31639038 0.18266793 0.93087569
+    outer loop
+      vertex -11.4626635 -6.91394686 41.47911368
+      vertex 3.64066179 19.24580065 41.47911375
+      vertex -25 18.34163538 31.92201817
+    endloop
+  endfacet
+  facet normal -0.07724436 0.98740563 0.13807036
+    outer loop
+      vertex 3.64066179 19.24580065 41.47911375
+      vertex -2.61535225 22.85767709 12.14893066
+      vertex -25 18.34163538 31.92201817
+    endloop
+  endfacet
+  facet normal -0.65459389 0.37792908 -0.65473388
+    outer loop
+      vertex -2.61535225 22.85767709 12.14893066
+      vertex -17.71866626 -3.30205381 12.14895225
+      vertex -25 18.34163538 31.92201817
+    endloop
+  endfacet
+  facet normal -0.89373982 -0.42680847 0.13807125
+    outer loop
+      vertex -17.71866626 -3.30205381 12.14895225
+      vertex -11.4626635 -6.91394686 41.47911368
+      vertex -25 18.34163538 31.92201817
+    endloop
+  endfacet
+  facet normal 0.8408965 -0.48549189 -0.23914576
+    outer loop
+      vertex 9.8966791 -1.80596393 0
+      vertex 25 14.13777093 20.73955128
+      vertex 18.74398643 -6.9139469 41.4791139
+    endloop
+  endfacet
+  facet normal 0.84089673 -0.4854915 -0.23914576
+    outer loop
+      vertex 9.8966791 -1.80596393 0
+      vertex 18.74398643 -6.9139469 41.4791139
+      vertex 3.64067751 -22.85767709 20.73955436
+    endloop
+  endfacet
+endsolid NetFolderBuilderPro

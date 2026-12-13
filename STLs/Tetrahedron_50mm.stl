@@ -1,0 +1,30 @@
+solid NetFolderBuilderPro
+  facet normal 0 0 1
+    outer loop
+      vertex -25 -21.65063711 40.82483721
+      vertex 25 -21.65063688 40.82483704
+      vertex 0.00000552 21.65063711 40.82483721
+    endloop
+  endfacet
+  facet normal -0.81649652 0.47140454 -0.33333346
+    outer loop
+      vertex -25 -21.65063711 40.82483721
+      vertex 0.00000552 21.65063711 40.82483721
+      vertex 0.00000561 -7.21689106 0
+    endloop
+  endfacet
+  facet normal 0 -0.94280914 -0.33333305
+    outer loop
+      vertex -25 -21.65063711 40.82483721
+      vertex 0.00000561 -7.21689106 0
+      vertex 25 -21.65063688 40.82483704
+    endloop
+  endfacet
+  facet normal 0.81649664 0.47140441 -0.33333336
+    outer loop
+      vertex 25 -21.65063688 40.82483704
+      vertex 0.00000561 -7.21689106 0
+      vertex 0.00000552 21.65063711 40.82483721
+    endloop
+  endfacet
+endsolid NetFolderBuilderPro
