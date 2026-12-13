@@ -20,6 +20,9 @@
             renderer.pivotGroup.updateMatrixWorld(true);
             // Face meshes only: exclude grid, wireframe and other helpers.
             for (const mesh of Object.values(renderer.faceMeshes)) {
+                // Match each triangle to its original editor face (not its render material).
+                const faceIdx = mesh.userData.faceIdx;
+                const faceColor = app.polyhedron.faceColors?.[faceIdx] || app.renderParams.colorFace;
                 const g = mesh.geometry, p = g.attributes.position;
                 const vertices = Array.from({length:p.count}, (_,i) => {
                     const v = new THREE.Vector3(p.getX(i),p.getY(i),p.getZ(i));
@@ -29,7 +32,9 @@
                 const idx = g.index;
                 const n = idx ? idx.count : p.count;
                 for (let i=0;i<n;i+=3) {
-                    raw.push([0,1,2].map(j => vertices[idx ? idx.getX(i+j) : i+j]));
+                    const tri = [0,1,2].map(j => vertices[idx ? idx.getX(i+j) : i+j]);
+                    tri.color = faceColor;  // preserve through welding and scaling
+                    raw.push(tri);
                 }
             }
         } finally {
@@ -101,15 +106,29 @@
         }
         const bb=bounds(points), scale=size/Math.max(...bb.map(([lo,hi])=>hi-lo));
         const offset=[(bb[0][0]+bb[0][1])/2,(bb[1][0]+bb[1][1])/2,bb[2][0]];
-        return {points:points.map(p=>p.map((x,i)=>(x-offset[i])*scale)),faces, size, volume:volume*scale**3};
+        return {points:points.map(p=>p.map((x,i)=>(x-offset[i])*scale)),faces,
+                colors:raw.map(tri=>tri.color || '#6366f1'),
+                size, volume:volume*scale**3};
     }
 
     const fmt = x => Number(x.toFixed(8)).toString();
     function scad(model) {
-        // OpenSCAD uses clockwise exterior winding, opposite to STL.
-        const pts=model.points.map(p=>`  [${p.map(fmt).join(', ')}]`).join(',\n');
-        const faces=model.faces.map(([a,b,c])=>`  [${a}, ${c}, ${b}]`).join(',\n');
-        return `// NetFolderBuilderPro - fully folded solid\n// Units: mm\nsize_mm = ${fmt(model.size)};\nscale([1,1,1] * (size_mm / ${fmt(model.size)}))\npolyhedron(points = [\n${pts}\n], faces = [\n${faces}\n], convexity = 10);\n`;
+        const pts = model.points.map(p=>`  [${p.map(fmt).join(', ')}]`).join(',\n');
+        // These triangles have the outward winding used by STL. Their SCAD
+        // winding is reversed in the per-triangle tetrahedron below.
+        const faces = model.faces.map(([a,b,c])=>`  [${a}, ${b}, ${c}]`).join(',\n');
+        const colors = model.faces.map((_,i)=>{
+            const c = model.colors?.[i] || '#6366f1';
+            if (!/^(#[0-9a-f]{3}([0-9a-f]{3})?|[a-z]+)$/i.test(c)) {
+                fail(`Unsupported face color: ${c}`);
+            }
+            return `  "${c}"`;
+        }).join(',\n');
+        // For a validated convex solid, the mean of vertices is inside the body.
+        const inside = [0,1,2].map(j=>model.points.reduce((v,p)=>v+p[j],0)/model.points.length);
+        // Each triangle becomes a closed tetrahedral part with its own color.
+        // Together they tile the original solid without altering the exterior.
+        return `// NetFolderBuilderPro - fully folded, face-colored convex solid\n// Units: mm. Colors are visible in F5 Preview; F6/STL discard colors.\nsize_mm = ${fmt(model.size)};\nvertices = [\n${pts}\n];\ntriangles = [\n${faces}\n];\ntriangle_colors = [\n${colors}\n];\ninside = [${inside.map(fmt).join(', ')}];\n\nscale([1,1,1] * (size_mm / ${fmt(model.size)}))\nfor (i=[0:len(triangles)-1]) {\n  t = triangles[i];\n  color(triangle_colors[i])\n    polyhedron(\n      points=[vertices[t[0]], vertices[t[1]], vertices[t[2]], inside],\n      faces=[[0,2,1],[0,1,3],[1,2,3],[2,0,3]],\n      convexity=10\n    );\n}\n`;
     }
     function stl(model) {
         const lines=['solid NetFolderBuilderPro'];
