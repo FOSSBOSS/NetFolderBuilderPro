@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+ <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+ <meta name="Author" content="Made by 'tree'">
+ <meta name="GENERATOR" content="tree v2.1.1 © 1996 - 2023 by Steve Baker, Thomas Moore, Francesc Rocher, Florian Sesser, Kyosuke Tokoro">
+ <title>SVG Geometry Library</title>
+ <style type="text/css">
+  BODY { font-family : monospace, sans-serif;  color: black;}
+  P { font-family : monospace, sans-serif; color: black; margin:0px; padding: 0px;}
+  A:visited { text-decoration : none; margin : 0px; padding : 0px;}
+  A:link    { text-decoration : none; margin : 0px; padding : 0px;}
+  A:hover   { text-decoration: underline; background-color : yellow; margin : 0px; padding : 0px;}
+  A:active  { margin : 0px; padding : 0px;}
+  .VERSION { font-size: small; font-family : arial, sans-serif; }
+  .NORM  { color: black;  }
+  .FIFO  { color: purple; }
+  .CHAR  { color: yellow; }
+  .DIR   { color: blue;   }
+  .BLOCK { color: yellow; }
+  .LINK  { color: aqua;   }
+  .SOCK  { color: fuchsia;}
+  .EXEC  { color: green;  }
+ </style>
+<link rel="stylesheet" href="../index.css">
+</head>
+<body>
+	<h1 style="color: red !important; display: block !important; visibility: visible !important;">
+    STL Geometry Library
+    </h1>
+	<a href="./">.</a><br>
+	├── <a href="./Augmented%20Dodecahedron%20(J58)_50mm.stl">Augmented Dodecahedron (J58)_50mm.stl</a><br>
+	├── <a href="./Augmented%20Hexagonal%20Prism%20(J54)_50mm.stl">Augmented Hexagonal Prism (J54)_50mm.stl</a><br>
+	├── <a href="./Augmented%20Pentagonal%20Prism%20(J52)_50mm.stl">Augmented Pentagonal Prism (J52)_50mm.stl</a><br>
+	├── <a href="./Augmented%20Sphenocorona%20(J87)_50mm.stl">Augmented Sphenocorona (J87)_50mm.stl</a><br>
+	├── <a href="./Augmented%20Triangular%20Prism%20(J49)_50mm.stl">Augmented Triangular Prism (J49)_50mm.stl</a><br>
+	├── <a href="./Augmented%20Tridiminished%20Icosahedron%20(J64)_50mm.stl">Augmented Tridiminished Icosahedron (J64)_50mm.stl</a><br>
+	├── <a href="./Augmented%20Truncated%20Cube%20(J66)_50mm.stl">Augmented Truncated Cube (J66)_50mm.stl</a><br>
+	├── <a href="./Augmented%20Truncated%20Dodecahedron%20(J68)_50mm.stl">Augmented Truncated Dodecahedron (J68)_50mm.stl</a><br>
+	├── <a href="./Augmented%20Truncated%20Tetrahedron%20(J65)_50mm.stl">Augmented Truncated Tetrahedron (J65)_50mm.stl</a><br>
+	├── <a href="./Biaugmented%20Pentagonal%20Prism%20(J53)_50mm.stl">Biaugmented Pentagonal Prism (J53)_50mm.stl</a><br>
+	├── <a href="./Biaugmented%20Triangular%20Prism%20(J50)_50mm.stl">Biaugmented Triangular Prism (J50)_50mm.stl</a><br>
+	├── <a href="./Biaugmented%20Truncated%20Cube%20(J67)_50mm.stl">Biaugmented Truncated Cube (J67)_50mm.stl</a><br>
+	├── <a href="./Bigyrate%20Diminished%20Rhombicosidodecahedron%20(J79)_50mm.stl">Bigyrate Diminished Rhombicosidodecahedron (J79)_50mm.stl</a><br>
+	├── <a href="./Bilunabirotunda%20(J91)_50mm.stl">Bilunabirotunda (J91)_50mm.stl</a><br>
+	├── <a href="./Cube_50mm.stl">Cube_50mm.stl</a><br>
+	├── <a href="./Cuboctahedron_50mm.stl">Cuboctahedron_50mm.stl</a><br>
+	├── <a href="./Decagonal%20Antiprism_50mm.stl">Decagonal Antiprism_50mm.stl</a><br>
+	├── <a href="./Decagonal%20Prism_50mm.stl">Decagonal Prism_50mm.stl</a><br>
+	├── <a href="./Diminished%20Rhombicosidodecahedron%20(J76)_50mm.stl">Diminished Rhombicosidodecahedron (J76)_50mm.stl</a><br>
+	├── <a href="./Disphenocingulum%20(J90)_50mm.stl">Disphenocingulum (J90)_50mm.stl</a><br>
+	├── <a href="./Dodecahedron_50mm.stl">Dodecahedron_50mm.stl</a><br>
+	├── <a href="./Elongated%20Pentagonal%20Bipyramid%20(J16)_50mm.stl">Elongated Pentagonal Bipyramid (J16)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Pentagonal%20Cupola%20(J20)_50mm.stl">Elongated Pentagonal Cupola (J20)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Pentagonal%20Gyrobicupola%20(J39)_50mm.stl">Elongated Pentagonal Gyrobicupola (J39)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Pentagonal%20Gyrobirotunda%20(J43)_50mm.stl">Elongated Pentagonal Gyrobirotunda (J43)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Pentagonal%20Gyrocupolarotunda%20(J41)_50mm.stl">Elongated Pentagonal Gyrocupolarotunda (J41)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Pentagonal%20Orthobicupola%20(J38)_50mm.stl">Elongated Pentagonal Orthobicupola (J38)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Pentagonal%20Orthobirotunda%20(J42)_50mm.stl">Elongated Pentagonal Orthobirotunda (J42)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Pentagonal%20Orthocupolarotunda%20(J40)_50mm.stl">Elongated Pentagonal Orthocupolarotunda (J40)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Pentagonal%20Pyramid%20(J9)_50mm.stl">Elongated Pentagonal Pyramid (J9)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Pentagonal%20Rotunda%20(J21)_50mm.stl">Elongated Pentagonal Rotunda (J21)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Square%20Bipyramid%20(J15)_50mm.stl">Elongated Square Bipyramid (J15)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Square%20Cupola%20(J19)_50mm.stl">Elongated Square Cupola (J19)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Square%20Gyrobicupola%20(J37)_50mm.stl">Elongated Square Gyrobicupola (J37)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Square%20Pyramid%20(J8)_50mm.stl">Elongated Square Pyramid (J8)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Triangular%20Bipyramid%20(J14)_50mm.stl">Elongated Triangular Bipyramid (J14)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Triangular%20Cupola%20(J18)_50mm.stl">Elongated Triangular Cupola (J18)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Triangular%20Gyrobicupola%20(J36)_50mm.stl">Elongated Triangular Gyrobicupola (J36)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Triangular%20Orthobicupola%20(J35)_50mm.stl">Elongated Triangular Orthobicupola (J35)_50mm.stl</a><br>
+	├── <a href="./Elongated%20Triangular%20Pyramid%20(J7)_50mm.stl">Elongated Triangular Pyramid (J7)_50mm.stl</a><br>
+	├── <a href="./Gyrate%20Bidiminished%20Rhombicosidodecahedron%20(J82)_50mm.stl">Gyrate Bidiminished Rhombicosidodecahedron (J82)_50mm.stl</a><br>
+	├── <a href="./Gyrate%20Rhombicosidodecahedron%20(J72)_50mm.stl">Gyrate Rhombicosidodecahedron (J72)_50mm.stl</a><br>
+	├── <a href="./Gyrobifastigium%20(J26)_50mm.stl">Gyrobifastigium (J26)_50mm.stl</a><br>
+	├── <a href="./Gyroelongated%20Pentagonal%20Bicupola%20(J46)_50mm.stl">Gyroelongated Pentagonal Bicupola (J46)_50mm.stl</a><br>
+	├── <a href="./Gyroelongated%20Pentagonal%20Birotunda%20(J48)_50mm.stl">Gyroelongated Pentagonal Birotunda (J48)_50mm.stl</a><br>
+	├── <a href="./Gyroelongated%20Pentagonal%20Cupola%20(J24)_50mm.stl">Gyroelongated Pentagonal Cupola (J24)_50mm.stl</a><br>
+	├── <a href="./Gyroelongated%20Pentagonal%20Cupolarotunda%20(J47)_50mm.stl">Gyroelongated Pentagonal Cupolarotunda (J47)_50mm.stl</a><br>
+	├── <a href="./Gyroelongated%20Pentagonal%20Pyramid%20(J11)_50mm.stl">Gyroelongated Pentagonal Pyramid (J11)_50mm.stl</a><br>
+	├── <a href="./Gyroelongated%20Pentagonal%20Rotunda%20(J25)_50mm.stl">Gyroelongated Pentagonal Rotunda (J25)_50mm.stl</a><br>
+	├── <a href="./Gyroelongated%20Square%20Bicupola%20(J45)_50mm.stl">Gyroelongated Square Bicupola (J45)_50mm.stl</a><br>
+	├── <a href="./Gyroelongated%20Square%20Bipyramid%20(J17)_50mm.stl">Gyroelongated Square Bipyramid (J17)_50mm.stl</a><br>
+	├── <a href="./Gyroelongated%20Square%20Cupola%20(J23)_50mm.stl">Gyroelongated Square Cupola (J23)_50mm.stl</a><br>
+	├── <a href="./Gyroelongated%20Square%20Pyramid%20(J10)_50mm.stl">Gyroelongated Square Pyramid (J10)_50mm.stl</a><br>
+	├── <a href="./Gyroelongated%20Triangular%20Bicupola%20(J44)_50mm.stl">Gyroelongated Triangular Bicupola (J44)_50mm.stl</a><br>
+	├── <a href="./Gyroelongated%20Triangular%20Cupola%20(J22)_50mm.stl">Gyroelongated Triangular Cupola (J22)_50mm.stl</a><br>
+	├── <a href="./Hebesphenomegacorona%20(J89)_50mm.stl">Hebesphenomegacorona (J89)_50mm.stl</a><br>
+	├── <a href="./Hexagonal%20Antiprism_50mm.stl">Hexagonal Antiprism_50mm.stl</a><br>
+	├── <a href="./Hexagonal%20Prism_50mm.stl">Hexagonal Prism_50mm.stl</a><br>
+	├── <a href="./Icosahedron_50mm.stl">Icosahedron_50mm.stl</a><br>
+	├── <a href="./Icosidodecahedron_50mm.stl">Icosidodecahedron_50mm.stl</a><br>
+	├── <a href="./Metabiaugmented%20Dodecahedron%20(J60)_50mm.stl">Metabiaugmented Dodecahedron (J60)_50mm.stl</a><br>
+	├── <a href="./Metabiaugmented%20Hexagonal%20Prism%20(J56)_50mm.stl">Metabiaugmented Hexagonal Prism (J56)_50mm.stl</a><br>
+	├── <a href="./Metabiaugmented%20Truncated%20Dodecahedron%20(J70)_50mm.stl">Metabiaugmented Truncated Dodecahedron (J70)_50mm.stl</a><br>
+	├── <a href="./Metabidiminished%20Icosahedron%20(J62)_50mm.stl">Metabidiminished Icosahedron (J62)_50mm.stl</a><br>
+	├── <a href="./Metabidiminished%20Rhombicosidodecahedron%20(J81)_50mm.stl">Metabidiminished Rhombicosidodecahedron (J81)_50mm.stl</a><br>
+	├── <a href="./Metabigyrate%20Rhombicosidodecahedron%20(J74)_50mm.stl">Metabigyrate Rhombicosidodecahedron (J74)_50mm.stl</a><br>
+	├── <a href="./Metagyrate%20Diminished%20Rhombicosidodecahedron%20(J78)_50mm.stl">Metagyrate Diminished Rhombicosidodecahedron (J78)_50mm.stl</a><br>
+	├── <a href="./Octagonal%20Antiprism_50mm.stl">Octagonal Antiprism_50mm.stl</a><br>
+	├── <a href="./Octagonal%20Prism_50mm.stl">Octagonal Prism_50mm.stl</a><br>
+	├── <a href="./Octahedron_50mm.stl">Octahedron_50mm.stl</a><br>
+	├── <a href="./Parabiaugmented%20Dodecahedron%20(J59)_50mm.stl">Parabiaugmented Dodecahedron (J59)_50mm.stl</a><br>
+	├── <a href="./Parabiaugmented%20Hexagonal%20Prism%20(J55)_50mm.stl">Parabiaugmented Hexagonal Prism (J55)_50mm.stl</a><br>
+	├── <a href="./Parabiaugmented%20Truncated%20Dodecahedron%20(J69)_50mm.stl">Parabiaugmented Truncated Dodecahedron (J69)_50mm.stl</a><br>
+	├── <a href="./Parabidiminished%20Rhombicosidodecahedron%20(J80)_50mm.stl">Parabidiminished Rhombicosidodecahedron (J80)_50mm.stl</a><br>
+	├── <a href="./Parabigyrate%20Rhombicosidodecahedron%20(J73)_50mm.stl">Parabigyrate Rhombicosidodecahedron (J73)_50mm.stl</a><br>
+	├── <a href="./Paragyrate%20Diminished%20Rhombicosidodecahedron%20(J77)_50mm.stl">Paragyrate Diminished Rhombicosidodecahedron (J77)_50mm.stl</a><br>
+	├── <a href="./Pentagonal%20Antiprism_50mm.stl">Pentagonal Antiprism_50mm.stl</a><br>
+	├── <a href="./Pentagonal%20Bipyramid%20(J13)_50mm.stl">Pentagonal Bipyramid (J13)_50mm.stl</a><br>
+	├── <a href="./Pentagonal%20Cupola%20(J5)_50mm.stl">Pentagonal Cupola (J5)_50mm.stl</a><br>
+	├── <a href="./Pentagonal%20Gyrobicupola%20(J31)_50mm.stl">Pentagonal Gyrobicupola (J31)_50mm.stl</a><br>
+	├── <a href="./Pentagonal%20Gyrocupolarotunda%20(J33)_50mm.stl">Pentagonal Gyrocupolarotunda (J33)_50mm.stl</a><br>
+	├── <a href="./Pentagonal%20Orthobicupola%20(J30)_50mm.stl">Pentagonal Orthobicupola (J30)_50mm.stl</a><br>
+	├── <a href="./Pentagonal%20Orthobirotunda%20(J34)_50mm.stl">Pentagonal Orthobirotunda (J34)_50mm.stl</a><br>
+	├── <a href="./Pentagonal%20Orthocupolarotunda%20(J32)_50mm.stl">Pentagonal Orthocupolarotunda (J32)_50mm.stl</a><br>
+	├── <a href="./Pentagonal%20Prism_50mm.stl">Pentagonal Prism_50mm.stl</a><br>
+	├── <a href="./Pentagonal%20Pyramid%20(J2)_50mm.stl">Pentagonal Pyramid (J2)_50mm.stl</a><br>
+	├── <a href="./Pentagonal%20Rotunda%20(J6)_50mm.stl">Pentagonal Rotunda (J6)_50mm.stl</a><br>
+	├── <a href="./readme.md">readme.md</a><br>
+	├── <a href="./Rhombicosidodecahedron_50mm.stl">Rhombicosidodecahedron_50mm.stl</a><br>
+	├── <a href="./Rhombicuboctahedron_50mm.stl">Rhombicuboctahedron_50mm.stl</a><br>
+	├── <a href="./Snub%20Cube_50mm.stl">Snub Cube_50mm.stl</a><br>
+	├── <a href="./Snub%20Disphenoid%20(J84)_50mm.stl">Snub Disphenoid (J84)_50mm.stl</a><br>
+	├── <a href="./Snub%20Dodecahedron_50mm.stl">Snub Dodecahedron_50mm.stl</a><br>
+	├── <a href="./Snub%20Square%20Antiprism%20(J85)_50mm.stl">Snub Square Antiprism (J85)_50mm.stl</a><br>
+	├── <a href="./Sphenocorona%20(J86)_50mm.stl">Sphenocorona (J86)_50mm.stl</a><br>
+	├── <a href="./Sphenomegacorona%20(J88)_50mm.stl">Sphenomegacorona (J88)_50mm.stl</a><br>
+	├── <a href="./Square%20Antiprism_50mm.stl">Square Antiprism_50mm.stl</a><br>
+	├── <a href="./Square%20Cupola%20(J4)_50mm.stl">Square Cupola (J4)_50mm.stl</a><br>
+	├── <a href="./Square%20Gyrobicupola%20(J29)_50mm.stl">Square Gyrobicupola (J29)_50mm.stl</a><br>
+	├── <a href="./Square%20Orthobicupola%20(J28)_50mm.stl">Square Orthobicupola (J28)_50mm.stl</a><br>
+	├── <a href="./Square%20Pyramid%20(J1)_50mm.stl">Square Pyramid (J1)_50mm.stl</a><br>
+	├── <a href="./Tetrahedron_50mm.stl">Tetrahedron_50mm.stl</a><br>
+	├── <a href="./Triangular%20Bipyramid%20(J12)_50mm.stl">Triangular Bipyramid (J12)_50mm.stl</a><br>
+	├── <a href="./Triangular%20Cupola%20(J3)_50mm.stl">Triangular Cupola (J3)_50mm.stl</a><br>
+	├── <a href="./Triangular%20Hebesphenorotunda%20(J92)_50mm.stl">Triangular Hebesphenorotunda (J92)_50mm.stl</a><br>
+	├── <a href="./Triangular%20Orthobicupola%20(J27)_50mm.stl">Triangular Orthobicupola (J27)_50mm.stl</a><br>
+	├── <a href="./Triangular%20Prism_50mm.stl">Triangular Prism_50mm.stl</a><br>
+	├── <a href="./Triaugmented%20Dodecahedron%20(J61)_50mm.stl">Triaugmented Dodecahedron (J61)_50mm.stl</a><br>
+	├── <a href="./Triaugmented%20Hexagonal%20Prism%20(J57)_50mm.stl">Triaugmented Hexagonal Prism (J57)_50mm.stl</a><br>
+	├── <a href="./Triaugmented%20Triangular%20Prism%20(J51)_50mm.stl">Triaugmented Triangular Prism (J51)_50mm.stl</a><br>
+	├── <a href="./Triaugmented%20Truncated%20Dodecahedron%20(J71)_50mm.stl">Triaugmented Truncated Dodecahedron (J71)_50mm.stl</a><br>
+	├── <a href="./Tridiminished%20Icosahedron%20(J63)_50mm.stl">Tridiminished Icosahedron (J63)_50mm.stl</a><br>
+	├── <a href="./Tridiminished%20Rhombicosidodecahedron%20(J83)_50mm.stl">Tridiminished Rhombicosidodecahedron (J83)_50mm.stl</a><br>
+	├── <a href="./Trigyrate%20Rhombicosidodecahedron%20(J75)_50mm.stl">Trigyrate Rhombicosidodecahedron (J75)_50mm.stl</a><br>
+	├── <a href="./Truncated%20Cube_50mm.stl">Truncated Cube_50mm.stl</a><br>
+	├── <a href="./Truncated%20Cuboctahedron_50mm.stl">Truncated Cuboctahedron_50mm.stl</a><br>
+	├── <a href="./Truncated%20Dodecahedron_50mm.stl">Truncated Dodecahedron_50mm.stl</a><br>
+	├── <a href="./Truncated%20Icosahedron_50mm.stl">Truncated Icosahedron_50mm.stl</a><br>
+	├── <a href="./Truncated%20Icosidodecahedron_50mm.stl">Truncated Icosidodecahedron_50mm.stl</a><br>
+	├── <a href="./Truncated%20Octahedron_50mm.stl">Truncated Octahedron_50mm.stl</a><br>
+	└── <a href="./Truncated%20Tetrahedron_50mm.stl">Truncated Tetrahedron_50mm.stl</a><br>
+	<hr>
+	<p class="VERSION">
+		 tree v2.1.1 © 1996 - 2023 by Steve Baker and Thomas Moore <br>
+		 HTML output hacked and copyleft © 1998 by Francesc Rocher <br>
+		 JSON output hacked and copyleft © 2014 by Florian Sesser <br>
+		 Charsets / OS/2 support © 2001 by Kyosuke Tokoro
+	</p>
+</body>
+</html>
