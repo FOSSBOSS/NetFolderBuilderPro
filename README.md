@@ -226,7 +226,7 @@ The goal is a proper coloring (no two adjacent faces share a colour), with rando
 
 ## The Library Database
 
-The 120 solids come from the [polyhedra-viewer](https://github.com/ttezee/polyhedra-viewer) dataset, compiled into `js/PolyRegistry.js`. Categories:
+The 120 solids come from the [polyhedra-viewer](https://tesseralis.github.io/d3-polyhedra-viewer) dataset, compiled into `js/PolyRegistry.js`. Categories:
 
 | Category | Count | Examples |
 |---|---|---|
@@ -365,7 +365,7 @@ Issues found in a full-project code review, fixed and covered by automated tests
 
 ## Credits
 
-- **Polyhedron dataset** — compiled from [polyhedra-viewer](https://github.com/ttezee/polyhedra-viewer) by Phiroze (MIT).
+- **Polyhedron dataset** — compiled from [polyhedra-viewer](https://tesseralis.github.io/d3-polyhedra-viewer) by Phiroze (MIT).
 - **3D rendering** — [Three.js](https://threejs.org/) r128 and OrbitControls.
 - **Styling** — [Tailwind CSS](https://tailwindcss.com/) (CDN) and custom `index.css`.
 - **Icons** — [Lucide](https://lucide.dev/).
